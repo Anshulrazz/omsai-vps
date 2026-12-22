@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OM SAI INSTITUTE OF IT & MANAGEMENT — Official Website & Portal
 
-## Getting Started
+Full-stack web platform for **OM SAI INSTITUTE OF IT & MANAGEMENT** (Established 2013, Sidhpura, Kasganj, Uttar Pradesh).
 
-First, run the development server:
+## Core Stack
+- **Framework:** Next.js 16 (App Router, TypeScript)
+- **Styling & UI:** Tailwind CSS v4, Radix UI primitives, Lucide React, Framer Motion
+- **Forms & Validation:** React Hook Form + Zod (client and server)
+- **Database:** MongoDB + Mongoose
+- **Authentication:** Signed HTTP-only JWT session cookies (`jose`) + `bcryptjs` password hashing + `src/proxy.ts` route protection
+- **Media & Email:** Cloudinary (with safe local disk fallback) + Nodemailer SMTP
+- **Analytics:** Recharts (live MongoDB aggregations)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Public Pages
+- `/` — Landing page (Hero, Institute Overview, Verified Statistics, Popular Courses, Why Choose Us, Learning Areas, Campus Diary Preview, Faculty Preview, CTA, Contact & Map)
+- `/about` — Institute story (Est. 2013), founders, mission, vision, training philosophy & areas
+- `/courses` & `/courses/[slug]` — Searchable, filterable directory of all 10 published courses with exact fees, durations, syllabi, apply modal & enquiry form
+- `/campus-diary` — Filterable masonry gallery with accessible lightbox
+- `/faculty` & `/faculty/[slug]` — Administrator-managed faculty directory
+- `/contact` — Contact details, quick actions (Call, WhatsApp, Email), Google Maps, and validated enquiry form
+- `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Dashboards
+- **Student Dashboard (`/student/dashboard`)**: Profile management, course applications, admission status tracking, enquiry history, notifications, password change.
+- **Admin Dashboard (`/admin/dashboard`)**: Real-time KPIs & Recharts charts, course CRUD & publishing, student account & admission approval management, enquiry follow-ups, faculty CRUD, campus diary uploads, website CMS settings, and audit logging.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local Development Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Configure environment variables:**
+   Copy `.env.example` to `.env.local` and fill in `MONGODB_URI`, `AUTH_SECRET`, and admin credentials.
 
-To learn more about Next.js, take a look at the following resources:
+3. **Start MongoDB:**
+   If you have MongoDB installed locally, start `mongod`. Otherwise, start the included persistent local MongoDB runner in a separate terminal:
+   ```bash
+   npm run db:mem
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. **Seed the database (10 courses, default settings, starter gallery, admin account):**
+   ```bash
+   npm run seed
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
 
-## Deploy on Vercel
+## Scripts
+- `npm run dev` — Start Next.js development server
+- `npm run build` — Build production bundle
+- `npm run start` — Start production server
+- `npm run lint` — Run ESLint
+- `npm run seed` — Seed MongoDB idempotently
+- `npm run db:mem` — Start persistent in-project MongoDB instance for local development
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for complete Ubuntu VPS, MongoDB, PM2, Nginx, HTTPS, and backup instructions.

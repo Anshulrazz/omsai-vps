@@ -1,0 +1,52 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { ExamBuilderWizard } from "@/components/dashboard/exams/exam-builder-wizard";
+import { Button } from "@/components/ui/button";
+import { formatStudentCode } from "@/lib/batch-time";
+import { connectDB } from "@/lib/db";
+import { serialize } from "@/lib/utils";
+import { User } from "@/models/User";
+import { enrichBatchDTO } from "@/services/batches";
+import { listReferenceCourseSubjectBatch } from "@/services/exam-analytics";
+import type { BatchDTO, CourseDTO, SubjectDTO } from "@/types";
+
+export default async function AdminCreateExamPage() {
+  await connectDB();
+  const [refs, studentsRaw] = await Promise.all([
+    listReferenceCourseSubjectBatch(),
+    User.find({ role: "student", status: "active" }).select("_id fullName studentCode createdAt").sort({ fullName: 1 }).limit(200).lean(),
+  ]);
+
+  const students = studentsRaw.map((s) => ({
+    _id: String(s._id),
+    fullName: s.fullName,
+    studentCode: formatStudentCode({ _id: String(s._id), studentCode: s.studentCode, createdAt: s.createdAt }),
+  }));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">Create Online Examination</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Build an MCQ test by combining Question Bank items, previous test imports, and new questions.
+          </p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/admin/exams/all">
+            <ArrowLeft className="size-4" /> All Examinations
+          </Link>
+        </Button>
+      </div>
+
+      <ExamBuilderWizard
+        mode="admin"
+        courses={serialize<Pick<CourseDTO, "_id" | "title" | "code">[]>(refs.courses)}
+        subjects={serialize<SubjectDTO[]>(refs.subjects)}
+        batches={refs.batches.map(enrichBatchDTO) as BatchDTO[]}
+        students={students}
+        redirectPath="/admin/exams/all"
+      />
+    </div>
+  );
+}
