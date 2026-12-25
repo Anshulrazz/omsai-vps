@@ -17,6 +17,7 @@ import type {
   ExamSettingsDTO,
   ExaminationDTO,
   FacultyExamPermissionsDTO,
+  QuestionBankDTO,
   QuestionSnapshotDTO,
   SessionUser,
 } from "@/types";
@@ -338,8 +339,10 @@ export async function checkStudentExamEligibility(studentId: string, exam: {
   batchIds: unknown[];
   individualStudentIds?: unknown[];
 }): Promise<{ eligible: boolean; matchedBatchId: string | null }> {
-  const bIds = (exam.batchIds ?? []).map(String);
-  const direct = (exam.individualStudentIds ?? []).map(String);
+  const extractId = (val: unknown) =>
+    val && typeof val === "object" && "_id" in val ? String((val as { _id: unknown })._id) : String(val);
+  const bIds = (exam.batchIds ?? []).map(extractId).filter(Boolean);
+  const direct = (exam.individualStudentIds ?? []).map(extractId).filter(Boolean);
 
   if (bIds.length) {
     const match = await BatchAssignment.findOne({
@@ -636,7 +639,7 @@ export async function startOrResumeAttempt(student: SessionUser, examId: string,
   const exam = await Examination.findById(examId).lean();
   if (!exam) throw Errors.notFound("Examination");
 
-  if (!["published", "active"].includes(exam.status)) {
+  if (!["scheduled", "published", "active"].includes(exam.status)) {
     throw Errors.badRequest(
       exam.status === "paused"
         ? "This examination is currently paused by the administrator."
@@ -645,7 +648,7 @@ export async function startOrResumeAttempt(student: SessionUser, examId: string,
   }
 
   const now = new Date();
-  if (now < new Date(exam.startDateTime)) {
+  if (exam.status !== "active" && now < new Date(exam.startDateTime)) {
     throw Errors.badRequest("This examination has not started yet.");
   }
 
@@ -745,5 +748,91 @@ export async function sanitizeExamForListing(examRaw: unknown) {
   return {
     ...dto,
     questionSnapshots: [],
+  };
+}
+
+export async function bulkImportQuestionsToBank(params: {
+  courseId: string;
+  subjectId?: string | null;
+  skipDuplicates?: boolean;
+  createdBy: string;
+  questions: {
+    questionText: string;
+    questionImage?: string;
+    topic?: string;
+    difficulty?: "easy" | "medium" | "hard";
+    questionType?: "single" | "multiple";
+    options: { optionId: string; optionText: string; optionImage?: string }[];
+    correctAnswers: string[];
+    explanation?: string;
+    defaultMarks?: number;
+    defaultNegativeMarks?: number;
+  }[];
+}) {
+  const existingDocs = params.skipDuplicates
+    ? await QuestionBank.find({ courseId: params.courseId, status: { $ne: "archived" } })
+        .select("normalizedText questionCode")
+        .lean()
+    : [];
+  const existingNormalized = new Set(existingDocs.map((d) => d.normalizedText));
+
+  let seq = (await QuestionBank.countDocuments()) + 1;
+  const nextCode = async () => {
+    while (true) {
+      const code = `QB-${String(seq).padStart(4, "0")}`;
+      seq += 1;
+      const exists = await QuestionBank.exists({ questionCode: code });
+      if (!exists) return code;
+    }
+  };
+
+  const toInsert: Record<string, unknown>[] = [];
+  const skipped: { index: number; questionText: string; reason: string }[] = [];
+
+  for (let i = 0; i < params.questions.length; i += 1) {
+    const q = params.questions[i]!;
+    const norm = normalizeQuestionText(q.questionText);
+    if (params.skipDuplicates && existingNormalized.has(norm)) {
+      skipped.push({ index: i + 1, questionText: q.questionText, reason: "Duplicate question in course" });
+      continue;
+    }
+    existingNormalized.add(norm);
+    const questionCode = await nextCode();
+    toInsert.push({
+      questionCode,
+      questionText: q.questionText,
+      normalizedText: norm,
+      questionImage: q.questionImage || "",
+      courseId: params.courseId,
+      subjectId: params.subjectId || null,
+      topic: q.topic || "General",
+      difficulty: q.difficulty ?? "medium",
+      questionType: q.questionType ?? "single",
+      options: q.options,
+      correctAnswers: q.correctAnswers,
+      explanation: q.explanation || "",
+      defaultMarks: q.defaultMarks ?? 1,
+      defaultNegativeMarks: q.defaultNegativeMarks ?? 0,
+      createdBy: params.createdBy,
+      status: "active",
+    });
+  }
+
+  const inserted = toInsert.length ? await QuestionBank.insertMany(toInsert) : [];
+  const insertedIds = inserted.map((d) => d._id);
+  const populated = insertedIds.length
+    ? await QuestionBank.find({ _id: { $in: insertedIds } })
+        .populate("courseId", "title code slug")
+        .populate("subjectId", "subjectName subjectCode")
+        .populate("createdBy", "fullName role")
+        .sort({ createdAt: -1 })
+        .lean()
+    : [];
+
+  return {
+    importedCount: populated.length,
+    skippedCount: skipped.length,
+    skipped,
+    questions: serialize<QuestionBankDTO[]>(populated),
   };
 }

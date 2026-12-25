@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, ClipboardCheck, FileCheck2, Home, LayoutDashboard, Library } from "lucide-react";
 import { LogoutButton } from "@/components/dashboard/logout-button";
+import { NotificationBell } from "@/components/dashboard/notification-bell";
 import { Logo } from "@/components/layout/logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
               </Link>
             </Button>
             <span className="hidden text-sm font-medium text-slate-600 xl:inline">{user.fullName}</span>
+            <NotificationBell />
             <LogoutButton />
           </div>
         </div>

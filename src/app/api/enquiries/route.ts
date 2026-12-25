@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/db";
 import { Errors, getClientIp, ok, parseBody, route } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth/session";
 import { sendEnquiryNotification } from "@/lib/email";
+import { notifyAdmins } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 import { enquirySchema } from "@/lib/validations";
 import { Enquiry } from "@/models/Enquiry";
@@ -40,6 +41,13 @@ export const POST = route(async (req) => {
     courseInterested: enquiry.courseInterested,
     subject: enquiry.subject,
     message: enquiry.message,
+  }).catch(() => {});
+
+  notifyAdmins({
+    title: `New enquiry from ${enquiry.fullName}`,
+    message: `${enquiry.courseInterested ? `${enquiry.courseInterested}: ` : ""}${enquiry.subject || enquiry.message}`,
+    type: "info",
+    link: "/admin/enquiries",
   }).catch(() => {});
 
   return ok(

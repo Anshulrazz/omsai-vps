@@ -4,6 +4,7 @@ import { Errors, getClientIp, ok, parseBody, route } from "@/lib/api";
 import { createToken, hashPassword } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
 import { isEmailConfigured, sendVerificationEmail } from "@/lib/email";
+import { notifyAdmins } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 import { signupSchema } from "@/lib/validations/auth";
 import { Course } from "@/models/Course";
@@ -68,6 +69,13 @@ export const POST = route(async (req) => {
   if (verify) {
     sendVerificationEmail(user.email, user.fullName, verify.token).catch(() => {});
   }
+
+  notifyAdmins({
+    title: `New student registered: ${user.fullName}`,
+    message: `${user.fullName} (${user.phone}) created a student account (${studentCode}).`,
+    type: "info",
+    link: "/admin/students",
+  }).catch(() => {});
 
   await createSession(user);
 

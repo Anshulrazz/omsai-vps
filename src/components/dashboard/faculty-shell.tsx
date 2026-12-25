@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { SheetContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { LogoutButton } from "./logout-button";
+import { NotificationBell } from "./notification-bell";
 
 const LINKS = [
   { href: "/faculty/batches", label: "My Batches", icon: Layers },
@@ -208,6 +209,7 @@ export function FacultyShell({
           </div>
 
           <div className="flex items-center gap-2.5">
+            <NotificationBell />
             <Button asChild variant="outline" size="sm">
               <Link href="/" target="_blank">
                 View Website <ExternalLink className="size-3.5" />

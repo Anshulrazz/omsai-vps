@@ -50,8 +50,8 @@ export default async function StudentExamInstructionsPage(props: {
   const inProgress = attempts.find((a) => a.attemptStatus === "in_progress" && new Date(a.expiresAt) > now);
   const remainingAttempts = Math.max(0, exam.maxAttempts - attempts.length + (inProgress ? 1 : 0));
   const canStart =
-    ["published", "active"].includes(exam.status) &&
-    now >= new Date(exam.startDateTime) &&
+    ["scheduled", "published", "active"].includes(exam.status) &&
+    (exam.status === "active" || now >= new Date(exam.startDateTime)) &&
     now <= new Date(exam.endDateTime) &&
     remainingAttempts > 0;
   const latestResult = results[0] ?? null;

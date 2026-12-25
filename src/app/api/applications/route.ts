@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/db";
 import { Errors, getClientIp, getPagination, ok, pageMeta, parseBody, route } from "@/lib/api";
 import { requireStudent, requireUser } from "@/lib/auth/session";
 import { sendApplicationNotification } from "@/lib/email";
+import { notifyAdmins } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 import { escapeRegex, serialize } from "@/lib/utils";
 import { applicationSchema } from "@/lib/validations";
@@ -107,6 +108,13 @@ export const POST = route(async (req) => {
     studentPhone: student.phone,
     course: `${course.title} (${course.code})`,
     duration: option.label,
+  }).catch(() => {});
+
+  notifyAdmins({
+    title: `New course application: ${course.code}`,
+    message: `${student.fullName} (${student.phone}) applied for ${course.title} (${option.label}).`,
+    type: "info",
+    link: "/admin/students?tab=applications",
   }).catch(() => {});
 
   const populated = await CourseApplication.findById(created._id)

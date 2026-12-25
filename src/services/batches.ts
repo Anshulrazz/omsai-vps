@@ -163,16 +163,6 @@ export async function assignSingleStudentToBatch(params: {
     throw Errors.conflict("Student already has an active batch assignment for this course. Transfer them instead.");
   }
 
-  // Rule 6: Overlapping schedule check (only for active assignments)
-  if (status === "active" && !params.overrideConflict) {
-    const conflict = await findStudentScheduleConflict(studentId, batchPreview);
-    if (conflict) {
-      throw Errors.conflict(
-        `Schedule conflict with "${conflict.batchName}" (${formatTimeRange(conflict.startTime, conflict.endTime)}).`,
-      );
-    }
-  }
-
   // Reserve capacity seat atomically when status is active
   let reservedSeat = false;
   if (status === "active") {
@@ -282,14 +272,6 @@ export async function transferStudentBatch(params: {
   }
 
   const isActive = assignment.assignmentStatus === "active";
-  if (isActive && !params.overrideConflict) {
-    const conflict = await findStudentScheduleConflict(String(assignment.studentId), newBatch, String(assignment._id));
-    if (conflict) {
-      throw Errors.conflict(
-        `Schedule conflict with "${conflict.batchName}" (${formatTimeRange(conflict.startTime, conflict.endTime)}).`,
-      );
-    }
-  }
 
   let reservedNew = false;
   if (isActive) {

@@ -2,7 +2,6 @@ import { connectDB } from "@/lib/db";
 import { assertObjectId, Errors, getClientIp, ok, parseBody, route } from "@/lib/api";
 import { logAdminAction } from "@/lib/audit";
 import { requireAdmin } from "@/lib/auth/session";
-import { formatTimeRange } from "@/lib/batch-time";
 import { serialize } from "@/lib/utils";
 import { batchAssignmentUpdateSchema } from "@/lib/validations/batch";
 import { Batch } from "@/models/Batch";
@@ -10,7 +9,6 @@ import { BatchAssignment } from "@/models/BatchAssignment";
 import { BatchAssignmentHistory } from "@/models/BatchAssignmentHistory";
 import { notifyStudentBatchEvent } from "@/services/batch-notifications";
 import {
-  findStudentScheduleConflict,
   getFacultyName,
   releaseBatchSeat,
   reserveBatchSeat,
@@ -100,14 +98,6 @@ export const PATCH = route(async (req, ctx: { params: Promise<{ id: string }> })
     });
     if (dupActive) {
       throw Errors.conflict("Student already has another active batch assignment for this course.");
-    }
-    if (!data.overrideConflict) {
-      const conflict = await findStudentScheduleConflict(String(assignment.studentId), batch, String(assignment._id));
-      if (conflict) {
-        throw Errors.conflict(
-          `Schedule conflict with "${conflict.batchName}" (${formatTimeRange(conflict.startTime, conflict.endTime)}).`,
-        );
-      }
     }
     await reserveBatchSeat(String(batch._id));
   } else if (prevStatus === "active" && nextStatus !== "active") {

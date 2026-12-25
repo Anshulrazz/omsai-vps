@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Dialog as D } from "radix-ui";
+import { NotificationBell } from "./notification-bell";
 import {
   Award,
   BarChart3,
@@ -485,6 +486,7 @@ export function AdminShell({
           </div>
 
           <div className="flex items-center gap-2.5">
+            <NotificationBell />
             <Button asChild variant="outline" size="sm">
               <Link href="/" target="_blank">
                 View Website <ExternalLink className="size-3.5" />

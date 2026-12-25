@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Archive, Copy, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Archive, Copy, Eye, FileJson, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Input, NativeSelect } from "@/components/ui/input";
 import { apiFetch } from "@/lib/http";
 import type { CourseDTO, QuestionBankDTO, SubjectDTO } from "@/types";
 import { QuestionEditorForm } from "./question-editor-form";
+import { JsonQuestionImportDialog } from "./json-import-dialog";
 
 export function QuestionBankManager({
   mode = "admin",
@@ -38,6 +39,7 @@ export function QuestionBankManager({
   const perPage = 15;
 
   const [addOpen, setAddOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [viewing, setViewing] = useState<QuestionBankDTO | null>(null);
   const [editing, setEditing] = useState<QuestionBankDTO | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<QuestionBankDTO | null>(null);
@@ -110,9 +112,14 @@ export function QuestionBankManager({
           </p>
         </div>
         {canCreate && (
-          <Button variant="accent" onClick={() => setAddOpen(true)}>
-            <Plus className="size-4" /> Add MCQ Question
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setImportOpen(true)}>
+              <FileJson className="size-4" /> Import JSON
+            </Button>
+            <Button variant="accent" onClick={() => setAddOpen(true)}>
+              <Plus className="size-4" /> Add MCQ Question
+            </Button>
+          </div>
         )}
       </div>
 
@@ -414,6 +421,19 @@ export function QuestionBankManager({
         description={`Delete ${deleteTarget?.questionCode}? Existing examination snapshots remain intact, but this question will no longer be selectable for future tests.`}
         confirmLabel="Delete"
         onConfirm={() => void confirmDelete()}
+      />
+
+      <JsonQuestionImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        mode={mode}
+        courses={courses}
+        subjects={subjects}
+        defaultCourseId={courseFilter}
+        defaultSubjectId={subjectFilter}
+        onImported={(imported) => {
+          setItems((prev) => [...imported, ...prev]);
+        }}
       />
     </div>
   );

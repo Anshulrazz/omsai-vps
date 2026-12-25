@@ -142,3 +142,45 @@ export const facultyExamPermissionsSchema = z.object({
   canCreateTests: z.boolean(),
   canScheduleTests: z.boolean(),
 });
+
+export const bulkImportQuestionItemSchema = z
+  .object({
+    questionText: z.string().trim().min(3, "Question text is required.").max(3000),
+    questionImage: z.string().trim().max(1000).optional().default(""),
+    topic: z.string().trim().min(1).max(160).optional().default("General"),
+    difficulty: z.enum(QUESTION_DIFFICULTIES).optional().default("medium"),
+    questionType: z.enum(QUESTION_TYPES).optional().default("single"),
+    options: z.array(questionOptionSchema).min(2, "At least 2 options are required.").max(8),
+    correctAnswers: z.array(z.string().trim().min(1)).min(1, "Select at least one correct answer."),
+    explanation: z.string().trim().max(3000).optional().default(""),
+    defaultMarks: z.number().min(0.25).max(100).optional().default(1),
+    defaultNegativeMarks: z.number().min(0).max(50).optional().default(0),
+  })
+  .superRefine((val, ctx) => {
+    const optIds = new Set(val.options.map((o) => o.optionId));
+    for (const ans of val.correctAnswers) {
+      if (!optIds.has(ans)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["correctAnswers"],
+          message: "Correct answer must match one of the provided options.",
+        });
+      }
+    }
+    if (val.questionType === "single" && val.correctAnswers.length !== 1) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["correctAnswers"],
+        message: "Single-correct questions must have exactly 1 correct answer.",
+      });
+    }
+  });
+
+export const bulkImportQuestionsSchema = z.object({
+  courseId: objectIdString,
+  subjectId: objectIdString.optional().nullable().or(z.literal("")),
+  skipDuplicates: z.boolean().optional().default(true),
+  questions: z.array(bulkImportQuestionItemSchema).min(1, "Provide at least 1 question.").max(200, "Maximum 200 questions per import."),
+});
+
+export type BulkImportQuestionsInput = z.infer<typeof bulkImportQuestionsSchema>;

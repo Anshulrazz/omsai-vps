@@ -69,22 +69,39 @@ export const GET = route(async () => {
       studentStatus = usedAttempts > 0 ? "completed" : "expired";
     } else if (remainingAttempts <= 0) {
       studentStatus = "completed";
-    } else if (["published", "active"].includes(ex.status)) {
+    } else if (["scheduled", "published", "active"].includes(ex.status)) {
       studentStatus = "available";
     } else if (ex.status === "paused") {
       studentStatus = "upcoming";
     }
 
     const resultVisible = canStudentViewResult(ex, latestResult);
+    const canStart =
+      ["scheduled", "published", "active"].includes(ex.status) &&
+      (ex.status === "active" || now >= start) &&
+      now <= end &&
+      remainingAttempts > 0;
 
     return {
       ...serialize<Record<string, unknown>>(ex),
       usedAttempts,
+      attemptsUsed: usedAttempts,
       remainingAttempts,
       studentStatus,
+      studentState: studentStatus,
+      canStart,
       inProgressAttemptId: inProgress ? String(inProgress._id) : null,
       resultVisible,
       latestResult: resultVisible && latestResult ? serialize(latestResult) : null,
+      latestScore:
+        resultVisible && latestResult
+          ? {
+              marksObtained: latestResult.marksObtained,
+              totalMarks: latestResult.totalMarks,
+              percentage: latestResult.percentage,
+              resultStatus: latestResult.resultStatus,
+            }
+          : null,
     };
   });
 

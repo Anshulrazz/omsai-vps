@@ -7,6 +7,7 @@ import {
   ArrowUp,
   CheckCircle2,
   Database,
+  FileJson,
   History,
   LoaderCircle,
   Plus,
@@ -36,6 +37,7 @@ import {
 } from "@/types";
 import { QuestionEditorForm } from "./question-editor-form";
 import { QuestionPickerModal } from "./question-picker-modal";
+import { JsonQuestionImportDialog } from "./json-import-dialog";
 
 type SelectedExamQuestion = {
   questionId: string;
@@ -161,6 +163,7 @@ export function ExamBuilderWizard({
     initialExam?.individualStudentIds?.map(String) ?? [],
   );
   const [saving, setSaving] = useState(false);
+  const [importJsonOpen, setImportJsonOpen] = useState(false);
 
   const lockedAfterAttempts = Boolean((initialExam?.attemptCount ?? 0) > 0);
 
@@ -453,6 +456,9 @@ export function ExamBuilderWizard({
                   }}
                 >
                   <History className="size-4" /> Import Questions from Previous Test
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => setImportJsonOpen(true)}>
+                  <FileJson className="size-4" /> Import JSON
                 </Button>
                 <Button type="button" variant="accent" size="sm" onClick={() => setNewQOpen(true)}>
                   <Plus className="size-4" /> Create New Question
@@ -843,6 +849,19 @@ export function ExamBuilderWizard({
           />
         </DialogContent>
       </Dialog>
+
+      <JsonQuestionImportDialog
+        open={importJsonOpen}
+        onOpenChange={setImportJsonOpen}
+        mode={mode}
+        courses={courses}
+        subjects={subjects}
+        defaultCourseId={courseId}
+        defaultSubjectId={subjectId}
+        onImported={(imported) => {
+          addBankQuestions(imported);
+        }}
+      />
     </div>
   );
 }

@@ -54,6 +54,7 @@ export function Footer({ settings }: { settings: SiteSettingsDTO }) {
           {NAV_LINKS.map((l) => (
             <FooterLink key={l.href} href={l.href}>{l.label}</FooterLink>
           ))}
+          <FooterLink href="/login?role=faculty">Faculty Login</FooterLink>
         </FooterCol>
 
         <FooterCol title="Popular Courses" className="lg:col-span-2">
