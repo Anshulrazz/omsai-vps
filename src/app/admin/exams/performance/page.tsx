@@ -18,7 +18,7 @@ export default async function AdminExamPerformancePage() {
   const students = studentsRaw.map((s) => ({
     _id: String(s._id),
     fullName: s.fullName,
-    phone: s.phone,
+    phone: s.phone ?? "",
     studentCode: formatStudentCode({ _id: String(s._id), studentCode: s.studentCode, createdAt: s.createdAt }),
   }));
 

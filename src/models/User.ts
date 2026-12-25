@@ -5,7 +5,7 @@ const UserSchema = new Schema(
     studentCode: { type: String, trim: true, uppercase: true, maxlength: 24 },
     fullName: { type: String, required: true, trim: true, maxlength: 100 },
     email: { type: String, required: true, trim: true, lowercase: true, maxlength: 160 },
-    phone: { type: String, required: true, trim: true, maxlength: 15 },
+    phone: { type: String, trim: true, maxlength: 15 },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ["student", "faculty", "admin"], default: "student", index: true },
     facultyId: { type: Schema.Types.ObjectId, ref: "Faculty", default: null, index: true },
@@ -23,7 +23,7 @@ const UserSchema = new Schema(
 );
 
 UserSchema.index({ email: 1 }, { unique: true });
-UserSchema.index({ phone: 1 }, { unique: true });
+UserSchema.index({ phone: 1 }, { unique: true, sparse: true });
 UserSchema.index({ studentCode: 1 }, { unique: true, sparse: true });
 UserSchema.index({ fullName: "text", email: "text", phone: "text" });
 UserSchema.index({ createdAt: -1 });

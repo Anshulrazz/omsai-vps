@@ -11,10 +11,14 @@ export function isEmailConfigured() {
 function getTransporter() {
   if (!transporter) {
     const port = Number(process.env.SMTP_PORT || 587);
+    const secure =
+      process.env.SMTP_SECURE !== undefined
+        ? process.env.SMTP_SECURE === "true"
+        : port === 465;
     transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port,
-      secure: port === 465,
+      secure,
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
     });
   }
@@ -50,7 +54,7 @@ async function send(to: string, subject: string, html: string, replyTo?: string)
   }
   try {
     await getTransporter().sendMail({
-      from: process.env.EMAIL_FROM || `"${SITE.shortName}" <${process.env.SMTP_USER}>`,
+      from: process.env.SMTP_FROM || process.env.EMAIL_FROM || `"${SITE.shortName}" <${process.env.SMTP_USER}>`,
       to,
       subject,
       html,
@@ -91,8 +95,9 @@ export function sendApplicationNotification(a: { studentName: string; studentPho
   return send(notifyTo(), `New application: ${a.course}`, html);
 }
 
-export function sendPasswordResetEmail(to: string, name: string, token: string) {
-  const link = `${baseUrl()}/reset-password?token=${encodeURIComponent(token)}`;
+export function sendPasswordResetEmail(to: string, name: string, token: string, origin?: string) {
+  const root = (origin || baseUrl()).replace(/\/$/, "");
+  const link = `${root}/reset-password?token=${encodeURIComponent(token)}`;
   const html = layout(
     "Reset your password",
     `<p style="font-size:14px;line-height:1.7">Hello ${esc(name)},</p><p style="font-size:14px;line-height:1.7">We received a request to reset your password. This link is valid for 30 minutes.</p>${button(link, "Reset password")}<p style="font-size:12px;color:#5b6578">If you did not request this, you can safely ignore this email.</p>`,

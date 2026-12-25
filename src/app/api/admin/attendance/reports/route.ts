@@ -89,7 +89,7 @@ export const GET = route(async (req) => {
         rows.push([
           formatStudentCode({ _id: String(stu._id), studentCode: stu.studentCode, createdAt: stu.createdAt }),
           stu.fullName,
-          stu.phone,
+          stu.phone ?? "",
           s.conductedClasses,
           s.presentClasses,
           s.absentClasses,

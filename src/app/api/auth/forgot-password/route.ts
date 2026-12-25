@@ -20,7 +20,10 @@ export const POST = route(async (req) => {
     user.passwordResetTokenHash = hash;
     user.passwordResetExpires = new Date(Date.now() + 30 * 60_000);
     await user.save();
-    await sendPasswordResetEmail(user.email, user.fullName, token).catch(() => false);
+    const proto = req.headers.get("x-forwarded-proto") || req.nextUrl.protocol.replace(":", "") || "https";
+    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || req.nextUrl.host;
+    const origin = host ? `${proto}://${host}` : undefined;
+    await sendPasswordResetEmail(user.email, user.fullName, token, origin).catch(() => false);
   }
 
   return ok(

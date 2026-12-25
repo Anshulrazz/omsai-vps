@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckCircle2, GraduationCap } from "lucide-react";
 import { SignupForm } from "@/components/forms/auth-forms";
+import { ContinueWithGoogleButton } from "@/components/forms/google-button";
 import { getCurrentUser } from "@/lib/auth/session";
 import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -63,6 +64,10 @@ export default async function SignupPage(props: { searchParams: Promise<{ course
             </p>
 
             <SignupForm courses={courses} defaultCourseId={validCourse} />
+
+            <div className="mt-4">
+              <ContinueWithGoogleButton />
+            </div>
 
             <p className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">
               Already registered?{" "}

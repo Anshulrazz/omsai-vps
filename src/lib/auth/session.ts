@@ -54,7 +54,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
       id: String(user._id),
       fullName: user.fullName,
       email: user.email,
-      phone: user.phone,
+      phone: user.phone ?? "",
       role: user.role as SessionUser["role"],
       emailVerified: Boolean(user.emailVerified),
       facultyId: user.facultyId ? String(user.facultyId) : null,

@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  description: `Reset your ${SITE.name} student or admin account password.`,
+  description: `Reset your ${SITE.name} student, faculty, or administrator account password.`,
   path: "/forgot-password",
   noIndex: true,
 });
@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
         <div className="rounded-3xl border bg-white p-6 shadow-lift sm:p-9">
           <h1 className="text-2xl font-bold text-navy-900">Forgot Password</h1>
           <p className="mt-2 mb-6 text-sm text-muted-foreground">
-            Enter your registered email address and we will send you a link to set a new password.
+            Enter the registered email address for your Student, Faculty, or Admin account and we will send you a password reset link.
           </p>
           <ForgotPasswordForm />
           <p className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">

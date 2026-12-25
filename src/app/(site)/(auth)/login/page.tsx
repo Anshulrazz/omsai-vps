@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2, ShieldCheck } from "lucide-react";
 import { LoginForm } from "@/components/forms/auth-forms";
+import { ContinueWithGoogleButton } from "@/components/forms/google-button";
 import { getCurrentUser } from "@/lib/auth/session";
 import { pageMetadata } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -34,7 +35,7 @@ const ROLE_COPY: Record<LoginRole, { title: string; subtitle: string; hint: stri
 };
 
 export default async function LoginPage(props: {
-  searchParams: Promise<{ next?: string; role?: string }>;
+  searchParams: Promise<{ next?: string; role?: string; error?: string }>;
 }) {
   const user = await getCurrentUser();
   if (user) {
@@ -47,7 +48,7 @@ export default async function LoginPage(props: {
     );
   }
 
-  const { next, role: rawRole } = await props.searchParams;
+  const { next, role: rawRole, error } = await props.searchParams;
   const activeRole: LoginRole =
     rawRole === "faculty" || rawRole === "admin" ? rawRole : "student";
   const copy = ROLE_COPY[activeRole];
@@ -98,7 +99,20 @@ export default async function LoginPage(props: {
             <h1 className="text-2xl font-bold text-navy-900 lg:text-2xl">{copy.title}</h1>
             <p className="mt-1.5 mb-6 text-sm text-muted-foreground">{copy.subtitle}</p>
 
+            {error && (
+              <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
             <LoginForm nextUrl={next} />
+
+            {activeRole === "student" && (
+              <div className="mt-4">
+                <ContinueWithGoogleButton nextUrl={next} />
+              </div>
+            )}
 
             {activeRole === "faculty" ? (
               <p className="mt-6 border-t pt-5 text-center text-xs text-muted-foreground">

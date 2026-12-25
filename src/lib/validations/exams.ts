@@ -180,7 +180,7 @@ export const bulkImportQuestionsSchema = z.object({
   courseId: objectIdString,
   subjectId: objectIdString.optional().nullable().or(z.literal("")),
   skipDuplicates: z.boolean().optional().default(true),
-  questions: z.array(bulkImportQuestionItemSchema).min(1, "Provide at least 1 question.").max(200, "Maximum 200 questions per import."),
+  questions: z.array(bulkImportQuestionItemSchema).min(1, "Provide at least 1 question.").max(500, "Maximum 500 questions per import."),
 });
 
 export type BulkImportQuestionsInput = z.infer<typeof bulkImportQuestionsSchema>;
