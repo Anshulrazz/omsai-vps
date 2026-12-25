@@ -68,7 +68,7 @@ async function send(to: string, subject: string, html: string, replyTo?: string)
 }
 
 const notifyTo = () => process.env.INSTITUTE_NOTIFY_EMAIL || SITE.email;
-const baseUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+const baseUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://omsai.notexia.in").replace(/\/$/, "");
 
 export function sendEnquiryNotification(e: { fullName: string; phone: string; email?: string; courseInterested?: string; subject?: string; message: string }) {
   const rows = [

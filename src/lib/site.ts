@@ -8,7 +8,7 @@ export const SITE = {
   shortName: "OM SAI INSTITUTE",
   tagline: "Practical Computer Education Since 2013.",
   founded: 2013,
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.omsaieducation.co.in",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://omsai.notexia.in",
   displayUrl: "www.omsaieducation.co.in",
   email: "info@omsaieducation.co.in",
   phones: ["+91-9719273401", "+91-9758125823"],
