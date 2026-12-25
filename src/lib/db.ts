@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import "@/models";
 
 type Cached = { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null };
 
